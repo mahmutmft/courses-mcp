@@ -122,3 +122,32 @@ Synthetic regression tests now exercise failed announcement reads, unavailable
 schedules and failed week reads: each fails closed, suppresses raw errors and
 stops subsequent week reads. A subsequent explicit request rereads the evidence
 and can recover to partial/unknown; a failed request cannot poison future calls.
+
+
+## Live quiz date comparison (2026-11-30)
+
+A bounded authorized comparison ran against exact revision
+`dde95f61ab231171e1d3428f3db0cecb572145fb`,
+package 0.1.0, Windows build 26300, Node 24.18.0 and SDK 1.32.2.
+Production `createServer` registration was called with an SDK client over
+in-memory JSON-RPC using a real authenticated Moodle adapter. This was not a
+mocked network, but it also was not a stdio/desktop GUI test.
+
+One discovered enrolled-course quiz view was read through `get_quiz`. The same
+view was independently rendered in the authenticated Chromium page and the two
+visible opening/closing labels and display values were compared in memory.
+Both matched. Both local date-time fields parsed, with timezone/instant left
+null. Missing introduction and unknown timezone remained explicit warnings and
+`partial` status. Only match booleans, aggregate counts and fixed warnings were
+logged. No attempts were started, forms submitted, or question/answer/score data
+queried. No private HTML, dates, names, course/module IDs or credentials are
+included here.
+
+`test/fixtures/quiz-display-dates.html` is a newly authored synthetic example
+with invented dates and identifiers, not a copied faculty page. Its adapter test
+locks display-only date parsing, unknown timezone/instant, missing description,
+partial status and response disposal. No runtime parser change was needed.
+
+This establishes compatibility for one current English display-date layout,
+not every quiz/language, personal overrides or final v1 release-candidate
+acceptance. Independent security review and the other #125 gates remain.
