@@ -102,3 +102,9 @@ credentials. It compares the server name/version and every tool input schema
 and annotation with the checked-in contract inventory (currently 29 tools).
 A missing or altered tool fails verification. This does not verify a desktop
 client configuration or a live faculty login.
+
+
+Latest cold-cache Windows evidence: [2026-11-30 verification](SETUP_VERIFICATION_2026_11_30.md).
+The fresh setup completed in 173.4 seconds and the warm rerun in 18.2 seconds;
+29 tools were discovered on two separate SDK stdio starts. These are single-run
+observations, not installation-time guarantees or desktop GUI client sign-off.
