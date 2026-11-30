@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseQuizHtml, readQuiz } from '../src/assignments.js';
@@ -50,4 +51,28 @@ test('quiz reader uses only discovered canonical view and rejects redirects and 
   await assert.rejects(readQuiz({ request, course, quizId: 8 }), /QUIZ_SIZE_LIMIT/);
   assert.equal(disposed, 3);
   await assert.rejects(readQuiz({ request: { get: async () => { throw new Error('secret'); } }, course, quizId: 8 }), /QUIZ_NETWORK_FAILURE/);
+});
+
+
+test('synthetic display-only quiz dates preserve unknown timezone and unavailable intro', async () => {
+  const body = await readFile(new URL('./fixtures/quiz-display-dates.html', import.meta.url));
+  let disposed = 0;
+  const result = await readQuiz({ course, quizId: 8, request: { get: async target => {
+    assert.equal(target, url);
+    return { status: () => 200, headers: () => ({'content-type':'text/html'}),
+      body: async () => body, dispose: async () => { disposed++; } };
+  } } });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.description, '');
+  assert.deepEqual(result.warnings, ['QUIZ_TIMEZONE_UNKNOWN', 'QUIZ_DESCRIPTION_UNAVAILABLE']);
+  assert.equal(result.dates.opened.raw, 'Monday, 5 October 2026, 9:15 AM');
+  assert.equal(result.dates.opened.localDateTime, '2026-10-05T09:15:00');
+  assert.equal(result.dates.closes.raw, 'Friday, 9 October 2026, 11:45 PM');
+  assert.equal(result.dates.closes.localDateTime, '2026-10-09T23:45:00');
+  for (const field of ['opened','closes']) {
+    assert.equal(result.dates[field].timeZone, null);
+    assert.equal(result.dates[field].instant, null);
+    assert.equal(result.dates[field].parsing, 'display_text_timezone_unknown');
+  }
+  assert.equal(disposed, 1);
 });
