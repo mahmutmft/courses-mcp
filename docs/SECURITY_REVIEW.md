@@ -6,7 +6,7 @@ implementation assistant does not satisfy reviewer independence or close the gat
 
 ## Scope baseline
 
-- Source to inspect: `6d2b2b8238399756bc49dd67058b32018060c6d4` (2026-11-26).
+- Source to inspect: `c34fb9bd82c019a2ca53060998c9892ba0220c49` (2026-11-30).
 - Package: 0.1.0, pre-v1; no release/tag was published by this preparation.
 - Reviewed inventory: 29 tools in [tool-contracts.json](../test/fixtures/tool-contracts.json).
 - Prerequisites #38, #41 and #44 are closed. Scope includes saved schedules,
@@ -17,7 +17,7 @@ implementation assistant does not satisfy reviewer independence or close the gat
 The reviewer must be independent of the implementation author. Record a reviewer
 identity/handle, independence statement, exact inspected SHA, environment, methods,
 results and residual risks. Another implementation self-check or green CI alone is
-not independent approval. No reviewer is assigned by this document.
+not independent approval. The maintainer has offered to review. This is not a completed review or an independence verdict; record which scoped code they authored, their actual inspected areas and any exclusions. Obtain another reviewer for self-authored areas.
 
 ## Preparation checks, not reviewer approval
 
@@ -28,6 +28,50 @@ npm audits reported zero vulnerabilities. Documentation was rendered and local
 links/inventory references checked. No faculty requests or private data were used.
 These results help reproduce the baseline; the independent reviewer must record
 their own inspected scope, results and verdict below.
+
+## Delta from the original handoff
+
+Original handoff baseline: `6d2b2b8238399756bc49dd67058b32018060c6d4`.
+The current scope above includes the following implementation delta; inspect the
+whole baseline too if no independent review of it exists:
+
+- `scripts/setup.js`: bounded child-process timeouts, safe stage-specific errors,
+  full tool-contract/server identity verification and temporary browser startup.
+- `src/timetables.js`: bounded roster-header recognition and deliberate exclusion.
+- `src/weekly-evidence.js`: fixed unsupported-source warnings propagated to callers.
+- Added setup, calendar failure/recovery, quiz display-date and roster regression
+  coverage, plus compatibility evidence. Dependency manifests/lockfile, public tool
+  schemas and CI definitions did not change between these two scope revisions.
+
+Compare locally with `git diff 6d2b2b8 c34fb9b -- src scripts test package.json package-lock.json .github`.
+On 2026-11-30 full and production-only npm audits again reported zero findings.
+Those audits are preparation evidence, not the maintainer's independent result.
+
+## Maintainer review worksheet
+
+Use the matrix below as a source-review checklist, not a quiz answered by the
+implementation assistant. Check only areas actually inspected. If you cannot
+explain how a boundary is enforced, mark it unreviewed and ask for help; do not
+replace review with a green test result.
+
+- [ ] Record your handle, exact inspected SHA, environment and whether you authored
+  any scoped implementation. Identify another reviewer for those areas.
+- [ ] Trace one tool from validated inputs through current enrollment, discovered
+  module ownership, allowed GET target and safe output. Check a denial path too.
+- [ ] Inspect CAS form/action restrictions and ensure no credentials/raw errors
+  can reach logs or public responses. Verify no automatic credential retry.
+- [ ] Trace account-scoped local read/write/delete paths, file/lock checks and
+  expired/revoked-access behavior. Record Windows ACL and symlink test limits.
+- [ ] Review untrusted HTML/PDF handling, redirects, question/grade/form exclusions,
+  resource limits and the model-provider boundary.
+- [ ] Review the seven local-write tools, opted-in search cache behavior and ICS
+  export selection/injection/DST guards. Confirm course text cannot authorize writes.
+- [ ] Run the commands below yourself; record failures/skips and inspect relevant
+  source/tests rather than copying the assistant's results.
+- [ ] Record findings with severity and scope. Missing evidence is an exclusion,
+  not proof of safety. Unresolved material risks block release.
+- [ ] Complete the outcome record with your actual judgment and date. This does
+  not itself authorize publication of a version/tag.
 
 ## Safe starting procedure
 
@@ -88,10 +132,7 @@ or permission boundary. New tools must be included in the review delta.
 - Untrusted-content guidance cannot guarantee how an external assistant behaves.
   Neither passing parser tests nor authored demo answers establish model robustness.
   See [evidence/privacy](TRUST_AND_PRIVACY.md).
-- Live authentication/workflow verification remains separate under #90/#125;
-  the latest recorded quiz check stopped at LOGIN_TIMEOUT before reading courses.
-  Cold Chromium setup and final GUI/candidate checks remain under #124. These
-  are outstanding compatibility observations, not established vulnerabilities.
+- Live compatibility evidence now includes a successful quiz display-date comparison (#90), calendar adapter check and cold Windows setup. See [student workflows](STUDENT_WORKFLOWS.md) and [cold setup record](SETUP_VERIFICATION_2026_11_30.md). The user-reported desktop restart also exposed 29 tools and a successful enrollment read in the active chat. These limited checks are not security approval or final-candidate certification; #124/#125 still track the remaining gates.
 - No private disclosure endpoint has been verified by this preparation. Confirm a
   working private reporting channel with the maintainer before exchanging sensitive
   findings. Do not publish an exploit or private data just because no channel is set.
@@ -121,7 +162,7 @@ Review evidence link and date:
 
 Record public summaries only with synthetic reproduction data. Keep sensitive
 details in the verified private channel. Focused remediation PRs need regression
-tests and review; refresh this record when the implementation changes. Leave #48
-open until reviewer evidence and disposition of material risks actually satisfy
-its acceptance criteria. Final version/tag approval remains the separate
+tests and review; refresh this record when the implementation changes. The maintainer has already closed #48 without a recorded verdict. Issue closure
+does not satisfy the gate: record reviewer evidence and disposition of material
+risks before marking the roadmap security review complete. Final version/tag approval remains the separate
 [release procedure](RELEASING.md).
